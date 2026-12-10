@@ -59,12 +59,11 @@ ___
 
 | Tarea | Responsable(s) | Estado |
 | :--- | :--- | :--- |
-| Diseño de la interfaz gráfica (wireframes) | X | PENDIENTE |
-| Patrones de diseño (documentación y justificación) | X | PENDIENTE |
-| Diagrama UML de clases con patrones de diseño | X | PENDIENTE |
-| Manual de usuario con capturas de interfaz | X | PENDIENTE |
-| Informe Scrum | X | PENDIENTE |
-| Evaluación interna (método bolas) | X | PENDIENTE |
+| Implementación para la interfaz de usuario | X | PENDIENTE |
+| Patrones de diseño (documentación y justificación) | Rafael & Eloy | PENDIENTE |
+| Manual de instrucciones | Mateo | PENDIENTE |
+| Informe Scrum | Alejandro | PENDIENTE |
+| Trabajado para la interfaz de usuario | x | PENDIENTE
 | Revisión de interfaz gráfica | X | PENDIENTE |
 | Revisión de patrones y diagrama de clases | X | PENDIENTE |
 | Creación de presentación | X | PENDIENTE |
