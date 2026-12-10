@@ -1,0 +1,179 @@
+@startuml
+!pragma layout smetana
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #475569
+skinparam classBackgroundColor #FFFFFF
+skinparam ArrowColor #64748B
+skinparam packageStyle rectangle
+skinparam packageBorderColor #CBD5E1
+skinparam nodesep 35
+skinparam ranksep 45
+hide circle
+hide empty members
+top to bottom direction
+
+title 01 · Clientes, suscripciones y tarifas (con patrones)
+caption Modelo de dominio Entrega 2 + patrones State y Proxy · CU01–04, CU06, CU09–10, CU13–14, CU16
+
+package "Acceso y cartera" {
+  class Usuario {
+    - correoCorporativo: String
+    - rol: Rol
+    - estado: EstadoCuenta
+    + registrarFallo()
+    + desactivar()
+  }
+  class TokenRecuperacion {
+    - caducaEn: DateTime
+    - usadoEn: DateTime [0..1]
+    + consumir(nuevaClave)
+  }
+  class EmpresaCliente {
+    - nif: String {unique}
+    - razonSocial: String
+    - estado: EstadoCliente
+    + reactivar()
+  }
+  class Contacto {
+    - nombre: String
+    - correo: String
+    - activo: Boolean
+  }
+  class AsignacionCliente {
+    - tipo: TipoAsignacion
+    - vigencia: IntervaloFechas
+    + reasignarConTareas()
+  }
+  class TareaCliente {
+    - descripcion: String
+    - estado: EstadoTarea
+  }
+}
+
+package "Proxy · acceso a clientes" {
+  interface RepositorioClientes <<Subject>> #99F6E4 {
+    + buscar(criterios): List<EmpresaCliente>
+    + obtener(id): EmpresaCliente
+    + guardar(c: EmpresaCliente)
+  }
+  class RepositorioClientesBD <<RealSubject>> #99F6E4 {
+    + buscar(criterios)
+    + obtener(id)
+    + guardar(c)
+  }
+  class RepositorioClientesProxy <<Proxy>> #99F6E4 {
+    - real: RepositorioClientesBD
+    - usuarioActual: Usuario
+    + buscar(criterios)
+    + obtener(id)
+    + guardar(c)
+    - comprobarPermiso(c): Boolean
+    - registrarAcceso(accion)
+  }
+}
+
+package "Suscripciones · State" {
+  class Suscripcion <<Context>> #BFDBFE {
+    - fechaInicio: Date
+    - estado: EstadoSuscripcion
+    + activar()
+    + pausar(desde, hasta, motivo)
+    + reactivar()
+    + darDeBaja(fecha)
+    + generarMensualidad(mes): Factura [0..1]
+    + calcularProrrata(): Dinero
+    ~ cambiarEstado(e: EstadoSuscripcion)
+  }
+  interface EstadoSuscripcion <<State>> #BFDBFE {
+    + activar(s)
+    + pausar(s, desde, hasta, motivo)
+    + reactivar(s)
+    + darDeBaja(s, fecha)
+    + generarMensualidad(s, mes)
+  }
+  class SuscripcionProgramada <<ConcreteState>> #BFDBFE {
+    + activar(s)
+    + generarMensualidad(s, mes)
+  }
+  class SuscripcionActiva <<ConcreteState>> #BFDBFE {
+    + pausar(s, desde, hasta, motivo)
+    + darDeBaja(s, fecha)
+    + generarMensualidad(s, mes)
+  }
+  class SuscripcionPausada <<ConcreteState>> #BFDBFE {
+    - hasta: Date
+    - motivo: String
+    + reactivar(s)
+    + generarMensualidad(s, mes)
+  }
+  class SuscripcionDeBaja <<ConcreteState>> #BFDBFE {
+    + generarMensualidad(s, mes)
+  }
+  class SolicitudBaja {
+    - fechaEfectiva: Date
+    + aplicar()
+  }
+  class VigenciaTarifa {
+    - vigencia: IntervaloFechas
+    - importeMensual: Dinero
+  }
+}
+
+package "Catálogo y aprobación" {
+  class Plan {
+    - nombre: String
+  }
+  class VersionTarifa {
+    - tramoAnual: IntervaloDinero
+    - cuotaMensual: Dinero
+  }
+  class RevisionAnual {
+    - importeAnual: Dinero
+    - fuente: String
+    - fechaRevision: Date
+  }
+  class PropuestaTarifa {
+    - importePropuesto: Dinero
+    - fechaEfecto: Date
+    - estado: EstadoPropuesta
+    + aprobar()
+    + rechazar(comentario)
+  }
+}
+
+Usuario "1" -- "0..*" TokenRecuperacion : solicita
+Usuario "1" -- "0..*" AsignacionCliente : responsable
+EmpresaCliente "1" -- "0..*" AsignacionCliente : historial
+EmpresaCliente "1" *-- "0..*" Contacto
+EmpresaCliente "1" *-- "0..*" TareaCliente
+RepositorioClientesBD ..|> RepositorioClientes
+RepositorioClientesProxy ..|> RepositorioClientes
+RepositorioClientesProxy --> "1" RepositorioClientesBD : delega
+RepositorioClientesProxy ..> Usuario : comprueba rol y asignación
+RepositorioClientesBD ..> EmpresaCliente : gestiona
+EmpresaCliente "1" -- "0..*" Suscripcion : contrata
+Suscripcion --> "1" EstadoSuscripcion : estado
+SuscripcionProgramada ..|> EstadoSuscripcion
+SuscripcionActiva ..|> EstadoSuscripcion
+SuscripcionPausada ..|> EstadoSuscripcion
+SuscripcionDeBaja ..|> EstadoSuscripcion
+Suscripcion "1" *-- "0..*" SolicitudBaja
+Suscripcion "1" *-- "1..*" VigenciaTarifa
+Plan "1" -- "0..*" VersionTarifa : ofrece
+VersionTarifa "1" -- "0..*" VigenciaTarifa
+RevisionAnual "0..1" -- "0..1" PropuestaTarifa : origina
+VersionTarifa "1" -- "0..*" PropuestaTarifa : tarifa propuesta
+EmpresaCliente "1" -- "0..*" RevisionAnual : se revisa
+Suscripcion "1" -- "0..*" PropuestaTarifa : recibe
+
+legend bottom
+  State: el comportamiento de Suscripcion (generar mensualidad, pausar, baja) se delega en su estado actual.
+  Proxy: la interfaz accede a los clientes a través de RepositorioClientesProxy, que aplica permisos y deja rastro.
+endlegend
+@enduml
