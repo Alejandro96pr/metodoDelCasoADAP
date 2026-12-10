@@ -53,7 +53,21 @@
 
 
 ___
+## TERCERA FASE
 
+### 📋 Reparto de tareas
+
+| Tarea | Responsable(s) | Estado |
+| :--- | :--- | :--- |
+| Diseño de la interfaz gráfica (wireframes) | X | PENDIENTE |
+| Patrones de diseño (documentación y justificación) | X | PENDIENTE |
+| Diagrama UML de clases con patrones de diseño | X | PENDIENTE |
+| Manual de usuario con capturas de interfaz | X | PENDIENTE |
+| Informe Scrum | X | PENDIENTE |
+| Evaluación interna (método bolas) | X | PENDIENTE |
+| Revisión de interfaz gráfica | X | PENDIENTE |
+| Revisión de patrones y diagrama de clases | X | PENDIENTE |
+| Creación de presentación | X | PENDIENTE |
 
 
 
@@ -64,5 +78,6 @@ ___
 >
 > **ENLACE PRESENTACIÓN 1:** https://canva.link/e4ee3v992hv2jn5 COMPLETADA
 > **ENLACE PRESENTACIÓN 2:** https://canva.link/1s6xemd9lwv7vn1 COMPLETADA
+> **ENLACE PRESENTACIÓN 3:** PENDIENTE
 
 
