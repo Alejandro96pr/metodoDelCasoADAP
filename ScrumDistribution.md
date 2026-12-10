@@ -59,14 +59,14 @@ ___
 
 | Tarea | Responsable(s) | Estado |
 | :--- | :--- | :--- |
-| Implementación para la interfaz de usuario | X | PENDIENTE |
+| Implementación para la interfaz de usuario | Aryan | PENDIENTE |
 | Patrones de diseño (documentación y justificación) | Rafael & Eloy | PENDIENTE |
 | Manual de instrucciones | Mateo | PENDIENTE |
 | Informe Scrum | Alejandro | PENDIENTE |
-| Trabajado para la interfaz de usuario | x | PENDIENTE
-| Revisión de interfaz gráfica | X | PENDIENTE |
-| Revisión de patrones y diagrama de clases | X | PENDIENTE |
-| Creación de presentación | X | PENDIENTE |
+| Trabajado para la interfaz de usuario | Adriana & Gonzalo | PENDIENTE
+| Revisión de interfaz gráfica | Adriana & Gonzalo | PENDIENTE |
+| Revisión de patrones y diagrama de clases | Adriana & Gonzalo | PENDIENTE |
+| Creación de presentación | Adriana & Gonzalo | PENDIENTE |
 
 
 
