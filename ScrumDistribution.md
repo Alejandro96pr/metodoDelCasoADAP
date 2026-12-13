@@ -77,6 +77,6 @@ ___
 >
 > **ENLACE PRESENTACIÓN 1:** https://canva.link/e4ee3v992hv2jn5 COMPLETADA
 > **ENLACE PRESENTACIÓN 2:** https://canva.link/1s6xemd9lwv7vn1 COMPLETADA
-> **ENLACE PRESENTACIÓN 3:** PENDIENTE
+> **ENLACE PRESENTACIÓN 3:** https://canva.link/qx1q7pua212zo3x EN PROCESO
 
 
