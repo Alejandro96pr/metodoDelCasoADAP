@@ -1,0 +1,363 @@
+
+@startuml FacturacionCobrosControl
+
+' ==================================================
+' CONFIGURACION VISUAL
+' ==================================================
+
+!pragma layout smetana
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 18
+skinparam titleFontSize 24
+skinparam captionFontSize 14
+
+skinparam classFontSize 20
+skinparam classAttributeFontSize 18
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #475569
+skinparam classBackgroundColor #FFFFFF
+
+skinparam ArrowFontSize 15
+skinparam ArrowColor #64748B
+
+skinparam packageStyle rectangle
+skinparam packageFontStyle bold
+skinparam packageFontSize 18
+skinparam packageBorderColor #CBD5E1
+
+skinparam nodesep 35
+skinparam ranksep 45
+
+hide circle
+hide empty members
+top to bottom direction
+
+title <color:#0F172A>02 · Facturación, cobros y control</color>
+caption Modelo de dominio · CU04–05, CU07–08, CU11–12 y CU15–19
+
+
+' ==================================================
+' FACTURACION
+' ==================================================
+
+package "Facturación" #F1F5F9 {
+
+  class Factura #DBEAFE {
+    - cliente: EmpresaCliente
+    - origen: Suscripcion [0..1]
+    - numero: Integer [0..1]
+
+!ifdef DETALLE
+    - tipo: TipoFactura
+    - fechas: FechasFactura
+    - datosFiscales: InstantaneaFiscal
+!endif
+
+    - /total: Dinero
+    - /saldoPendiente: Dinero
+    - /estadoCobro: EstadoCobro
+
+    + emitir()
+    + crearRectificativa(): Factura
+    + registrarObservador(o: ObservadorFactura)
+    + eliminarObservador(o: ObservadorFactura)
+    + notificarObservadores(evento: String)
+  }
+
+  class LineaFactura #DBEAFE {
+
+!ifdef DETALLE
+    - concepto: String
+!endif
+
+    - cantidad: Decimal
+    - precioUnitario: Dinero
+    - porcentajeImpuesto: Decimal
+
+!ifdef DETALLE
+    - /subtotal: Dinero
+!endif
+  }
+
+  class DocumentoPDF #DBEAFE {
+    - hashContenido: String
+    - versionDiseno: String
+
+!ifdef DETALLE
+    - ubicacion: String
+    - generadoEn: DateTime
+!endif
+  }
+
+  class SerieFacturacion #DBEAFE {
+    - codigo: String {unique}
+    - siguienteNumero: Integer
+
+!ifdef DETALLE
+    + reservarNumero(): Integer
+!endif
+  }
+
+  class PeriodoContable #DBEAFE {
+    - cerrado: Boolean
+
+!ifdef DETALLE
+    - intervalo: IntervaloFechas
+    + cerrar()
+!endif
+  }
+
+
+  ' ==================================================
+  ' RELACIONES ORIGINALES
+  ' ==================================================
+
+  Factura "1" *-- "1..*" LineaFactura
+
+  Factura "1" *-- "0..1" DocumentoPDF : oficial
+
+  SerieFacturacion "0..1" -- "0..*" Factura : numera
+
+  PeriodoContable "1" -- "0..*" Factura : pertenece
+
+  Factura "original\n0..1" <-- "rectificativas\n0..*" Factura : rectifica
+}
+
+
+' ==================================================
+' COBROS
+' ==================================================
+
+package "Cobros" #F0FDFA {
+
+  class Pago #CCFBF1 {
+    - importe: Dinero
+    - referencia: String
+    - /sinAplicar: Dinero
+
+!ifdef DETALLE
+    - fecha: Date
+!endif
+  }
+
+  class AplicacionPago #CCFBF1 {
+    - importe: Dinero
+    - estrategia: EstrategiaConciliacion
+    - estado: EstadoAplicacion
+
+!ifdef DETALLE
+    - confirmadaPor: Usuario [0..1]
+    + confirmar()
+    + revertir()
+!endif
+
+    + conciliar()
+  }
+
+  class RecordatorioCobro #CCFBF1 {
+    - programadoEn: DateTime
+    - estado: EstadoEnvio
+
+!ifdef DETALLE
+    - enviadoEn: DateTime [0..1]
+!endif
+
+    + enviarSiHayDeuda()
+  }
+
+
+  ' ==================================================
+  ' PATRON STRATEGY
+  ' ==================================================
+
+  interface EstrategiaConciliacion #99F6E4 {
+    + conciliar(pago: Pago, factura: Factura, importe: Dinero)
+  }
+
+  class ConciliacionAutomatica #99F6E4 {
+    + conciliar(pago: Pago, factura: Factura, importe: Dinero)
+  }
+
+  class ConciliacionManual #99F6E4 {
+    + conciliar(pago: Pago, factura: Factura, importe: Dinero)
+  }
+
+  EstrategiaConciliacion <|.. ConciliacionAutomatica
+  EstrategiaConciliacion <|.. ConciliacionManual
+
+  AplicacionPago --> "1" EstrategiaConciliacion : utiliza
+
+
+  ' ==================================================
+  ' RELACIONES ORIGINALES
+  ' ==================================================
+
+  Pago "1" -- "0..*" AplicacionPago
+}
+
+
+' ==================================================
+' CONFIGURACION Y TRAZABILIDAD
+' ==================================================
+
+package "Configuración y trazabilidad" #F5F3FF {
+
+  class ConfiguracionSistema #EDE9FE {
+    - version: Integer
+    - vigenteDesde: DateTime
+
+!ifdef DETALLE
+    - objetivosFinancieros: ObjetivosFinancieros
+    - disenoDocumento: String
+    - plazosCobro: String
+
+    + crearNuevaVersion()
+!endif
+  }
+
+  class OperacionArchivo #EDE9FE {
+    - tipo: TipoOperacionArchivo
+    - estado: EstadoOperacion
+
+!ifdef DETALLE
+    - archivoOrigen: String [0..1]
+    - archivoResultado: String [0..1]
+    - filtros: String [0..1]
+    - solicitadaPor: Usuario
+    - errores: String [0..*]
+!endif
+
+    + previsualizarYValidar()
+    + confirmar()
+  }
+
+  class EventoAuditoria #EDE9FE {
+    - actor: Usuario [0..1]
+    - fecha: DateTime
+    - accion: String
+
+!ifdef DETALLE
+    - objetoAfectado: String
+    - resultado: String
+!endif
+  }
+
+  class EjecucionAutomatica #EDE9FE {
+    - tipo: TipoAutomatismo
+    - estado: EstadoEjecucion
+
+!ifdef DETALLE
+    - programadaEn: DateTime
+    - detalleError: String [0..1]
+
+    + ejecutar()
+!endif
+
+    + reintentar()
+  }
+
+  class ConsultaFinanciera <<servicio>> #EDE9FE {
+
+!ifdef DETALLE
+    + objetivosYAlertas(actor: Usuario)
+    + buscar(criterios, actor: Usuario)
+    + resumir(filtros, actor: Usuario)
+    + desglosar(indicador, actor: Usuario)
+!else
+    + objetivosYAlertas()
+    + buscar()
+    + resumir()
+    + desglosar()
+!endif
+  }
+
+
+  ' ==================================================
+  ' PATRON OBSERVER
+  ' ==================================================
+
+  interface ObservadorFactura #DDD6FE {
+    + actualizar(factura: Factura, evento: String)
+  }
+
+  class NotificadorFactura #DDD6FE {
+    + actualizar(factura: Factura, evento: String)
+  }
+
+  class ServicioAuditoria #DDD6FE {
+    + actualizar(factura: Factura, evento: String)
+  }
+
+  ObservadorFactura <|.. NotificadorFactura
+  ObservadorFactura <|.. ServicioAuditoria
+
+  ServicioAuditoria --> EventoAuditoria : registra
+
+
+  ' ==================================================
+  ' RELACIONES ORIGINALES
+  ' ==================================================
+
+  OperacionArchivo "0..1" -- "0..*" EventoAuditoria : deja registro
+
+  EjecucionAutomatica "0..1" -- "0..*" EventoAuditoria : deja registro
+
+  ConsultaFinanciera ..> OperacionArchivo : solicita informe/exportación
+}
+
+
+' ==================================================
+' RELACIONES ENTRE PAQUETES
+' ==================================================
+
+Factura "1" -- "0..*" AplicacionPago : recibe
+
+Factura "1" *-left- "0..*" RecordatorioCobro
+
+DocumentoPDF "0..*" --> "1" ConfiguracionSistema : conserva versión
+
+ConsultaFinanciera ..> Factura : consulta con permisos
+
+EjecucionAutomatica ..> Factura : emisión / envío
+
+EjecucionAutomatica ..> RecordatorioCobro : procesa
+
+
+' ==================================================
+' RELACION OBSERVER
+' ==================================================
+
+Factura "1" o-- "0..*" ObservadorFactura : notifica
+
+
+' ==================================================
+' LEYENDA
+' ==================================================
+
+legend bottom
+  **Patrones de diseño incorporados**
+
+  Strategy: la conciliación del pago se delega en una estrategia
+  automática o manual.
+
+  Observer: los observadores reciben notificaciones cuando
+  se producen acontecimientos en una factura.
+
+  **Reglas del dominio**
+
+  Referencia a vista 1: Factura.cliente → EmpresaCliente
+  Factura.origen → Suscripcion.
+
+  Serie y número únicos · emisión y PDF inmutables.
+  Periodo abierto al emitir.
+  Pago y factura relacionados mediante AplicacionPago.
+  Se permiten pagos parciales y conciliación manual.
+  La baja detiene nuevas facturas; los recordatorios
+  continúan mientras exista deuda.
+endlegend
+
+@enduml
